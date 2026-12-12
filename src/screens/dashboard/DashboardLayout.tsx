@@ -7,7 +7,7 @@ import { NotificationBanner } from '@/components/NotificationBar';
 import { PlatformSettings, subscribeToSettings, DEFAULT_SETTINGS } from '@/lib/settings';
 import { ManualDepositSection } from './ManualDepositSection';
 import { notifyWithdrawal } from '@/lib/telegram';
-import { SupportChat } from '@/components/SupportChat';
+// import { SupportChat } from '@/components/SupportChat';
 import { HeinekenMemorySection } from '@/components/HeinekenMemorySection';
 import {
   collection,
@@ -667,7 +667,7 @@ export function DashboardLayout() {
 
           {/* Telegram Group */}
           <a
-            href="https://t.me/+BHDMWqhc2uJjNDM0"
+            href="https://t.me/+WpKPKhuKXl4yZDk0"
             target="_blank"
             rel="noopener noreferrer"
             className="bg-white rounded-2xl p-4 border border-[#E8EDE8] shadow-sm text-left hover:shadow-md transition-all animate-slide-up"
@@ -828,7 +828,7 @@ export function DashboardLayout() {
         />
       )}
 
-      <SupportChat />
+      {/* <SupportChat /> */}
     </div>
   );
 }
