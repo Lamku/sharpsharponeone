@@ -1,8 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
-import {
-  auth,
-  db
-} from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -15,8 +12,6 @@ import {
 import {
   doc,
   getDoc,
-  setDoc,
-  updateDoc,
   serverTimestamp,
   runTransaction,
   collection,
@@ -118,23 +113,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!mounted) return;
+    // SAFETY NET: If Firebase hangs on a weak network, stop spinner after 6 seconds
+    const timeout = window.setTimeout(() => {
+      if (mounted) setLoading(false);
+    }, 6000);
 
-      setUser(currentUser);
-      setSession(currentUser ? { user: currentUser } : null);
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (currentUser) => {
+        if (!mounted) return;
+        window.clearTimeout(timeout);
 
-      if (currentUser) {
-        await loadProfile(currentUser.uid);
-      } else {
-        setProfile(null);
+        setUser(currentUser);
+        setSession(currentUser ? { user: currentUser } : null);
+
+        if (currentUser) {
+          try {
+            await loadProfile(currentUser.uid);
+          } catch (err) {
+            console.error('Profile load failed:', err);
+          }
+        } else {
+          setProfile(null);
+        }
+
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Auth state error:', error);
+        if (mounted) {
+          window.clearTimeout(timeout);
+          setLoading(false);
+        }
       }
-
-      setLoading(false);
-    });
+    );
 
     return () => {
       mounted = false;
+      window.clearTimeout(timeout);
       unsubscribe();
     };
   }, [loadProfile]);
